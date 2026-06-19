@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Holo Shapes</title>
+    <meta name="theme-color" content="#0a0a1a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="fx-canvas"></canvas>
+        <div id="shape-container"></div>
+    </div>
+    
+    <div id="start-overlay" class="active">
+        <div class="glass-panel">
+            <h1>Holo Shapes</h1>
+            <p>The Latent Dream Hub</p>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px;">
+                <button id="start-btn" style="flex: 1 1 100%;">Holo Shapes</button>
+                <a href="resonance.html" class="hub-btn">Resonance Mesh</a>
+                <a href="manifold.html" class="hub-btn">Manifold Fracture</a>
+                <a href="nbody.html" class="hub-btn">Gravity Orbits</a>
+                <a href="grayscott.html" class="hub-btn">Reaction Corals</a>
+                <a href="lorenz.html" class="hub-btn">Lorenz Butterfly</a>
+                <a href="torrent.html" class="hub-btn">Fluid Torrent</a>
+                <a href="telepathy.html" class="hub-btn">Constellation Web</a>
+                <a href="ouroboros.html" class="hub-btn">Ouroboros Tunnel</a>
+                <a href="zerogate.html" class="hub-btn">Zero Gate</a>
+            </div>
+            <a href="advanced.html" id="advanced-btn" style="color: #aaa; text-decoration: none; font-size: 1rem; padding: 10px; border: 1px solid #aaa; border-radius: 20px;">ADVANCED SHAPES</a>
+            <div style="margin-top: 40px; font-family: 'Courier New', Courier, monospace; color: rgba(255,255,255,0.4); font-size: 0.9rem; letter-spacing: 2px; display: flex; align-items: center; justify-content: center;">
+                <img src="mobius.png" alt="Mobius" style="width: 30px; border-radius: 50%; margin-right: 10px; mix-blend-mode: screen;">
+                //sidelinelabs//
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>

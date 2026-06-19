@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#050510">
+    <title>Manifold Fracture // SideLineLabs</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="manifold.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <canvas id="manifold-canvas"></canvas>
+    
+    <div class="glass-overlay">
+        <a href="index.html" class="back-btn" style="position: absolute; top: 20px; left: 20px; color: white; text-decoration: none; font-size: 1rem; border: 1px solid rgba(255,255,255,0.3); padding: 10px 20px; border-radius: 20px; backdrop-filter: blur(10px);">← HUB</a>
+        <div class="branding" style="margin-top: 60px;">
+            <div class="mobius-container">
+                <svg viewBox="0 0 100 100" class="mobius-icon" fill="none" stroke="url(#neonGradient)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                    <defs>
+                        <linearGradient id="neonGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ff00ff" />
+                            <stop offset="100%" stop-color="#ff0055" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M30,50 C30,30 70,30 70,50 C70,70 30,70 30,50 Z" />
+                    <path d="M50,50 L80,20" opacity="0.3" />
+                    <path d="M50,50 L20,80" opacity="0.3" />
+                </svg>
+            </div>
+            <h1>//sidelinelabs//</h1>
+            <p>MANIFOLD FRACTURE</p>
+        </div>
+        <div class="instructions">
+            <p>Swipe to sever the topological lattice.</p>
+            <p>Observe Zeno-halting regeneration.</p>
+        </div>
+    </div>
+
+    <script src="manifold.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>

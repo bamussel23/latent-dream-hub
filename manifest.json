@@ -1,0 +1,17 @@
+{
+  "name": "Holo Shapes",
+  "short_name": "Holo",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "background_color": "#0a0a1a",
+  "theme_color": "#0a0a1a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%230a0a1a'/><polygon points='256,50 450,450 62,450' fill='%2300FFCC'/></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

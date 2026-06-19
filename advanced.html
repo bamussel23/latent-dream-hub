@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>0xAA DREAM: Advanced Mode</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #050505;
+            overflow: hidden;
+            touch-action: none; /* Prevent scroll/zoom */
+        }
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        #back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-family: sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" id="back-btn">← BACK</a>
+
+    <div id="watermark" style="position: absolute; bottom: 20px; right: 20px; z-index: 100; font-family: 'Courier New', Courier, monospace; color: rgba(255, 255, 255, 0.2); font-size: 0.8rem; letter-spacing: 2px; display: flex; align-items: center; pointer-events: none;">
+        <img src="mobius.png" alt="Mobius" style="width: 20px; border-radius: 50%; margin-right: 8px; mix-blend-mode: screen;">
+        //sidelinelabs//
+    </div>
+
+    <div id="canvas-container">
+        <canvas id="dreamCanvas"></canvas>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('dreamCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        const singularities = [];
+        const numSingularities = 15;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Singularity {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.targetZ = Math.random() * 200 + 50;
+                this.currentZ = 0;
+                this.baseRadius = Math.random() * 30 + 20;
+                this.hue = Math.random() * 60 + 260; // Purples and pinks
+                this.vertices = Math.floor(Math.random() * 4) + 3; // Triangles to hexagons
+                this.angle = Math.random() * Math.PI * 2;
+                this.baseSpin = (Math.random() - 0.5) * 0.05;
+                this.currentSpin = this.baseSpin;
+                this.vx = (Math.random() - 0.5) * 2;
+                this.vy = (Math.random() - 0.5) * 2;
+            }
+
+            update() {
+                this.currentZ += (this.targetZ - this.currentZ) * 0.05;
+                this.angle += this.currentSpin * 2;
+                
+                // Decay spin back to normal
+                this.currentSpin += (this.baseSpin - this.currentSpin) * 0.02;
+                
+                // Float
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                // Screen wrap
+                const margin = 150;
+                if (this.x < -margin) this.x = width + margin;
+                if (this.x > width + margin) this.x = -margin;
+                if (this.y < -margin) this.y = height + margin;
+                if (this.y > height + margin) this.y = -margin;
+            }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+                
+                const radius = this.baseRadius + (this.currentZ * 0.5);
+                const glow = this.currentZ * 0.6;
+                
+                ctx.beginPath();
+                for (let i = 0; i < this.vertices; i++) {
+                    const a = (i / this.vertices) * Math.PI * 2;
+                    const vx = Math.cos(a) * radius;
+                    const vy = Math.sin(a) * radius;
+                    if (i === 0) ctx.moveTo(vx, vy);
+                    else ctx.lineTo(vx, vy);
+                }
+                ctx.closePath();
+                
+                // Spin-based color shift
+                const spinShift = Math.abs(this.currentSpin) * 500;
+                const dynamicHue = (this.hue + spinShift) % 360;
+                
+                ctx.shadowBlur = glow;
+                ctx.shadowColor = `hsl(${dynamicHue}, 100%, 50%)`;
+                ctx.strokeStyle = `hsl(${dynamicHue}, 100%, 70%)`;
+                ctx.lineWidth = 3 + (this.currentZ * 0.02);
+                ctx.stroke();
+                
+                ctx.fillStyle = `hsla(${dynamicHue}, 100%, 50%, 0.2)`;
+                ctx.fill();
+                
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < numSingularities; i++) {
+            singularities.push(new Singularity());
+        }
+
+        function drawSubtractedChaos() {
+            ctx.fillStyle = 'rgba(10, 0, 20, 0.15)';
+            ctx.fillRect(0, 0, width, height);
+            
+            ctx.strokeStyle = 'rgba(255, 0, 255, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let i = 0; i < singularities.length; i++) {
+                for (let j = i + 1; j < singularities.length; j++) {
+                    const dx = singularities[i].x - singularities[j].x;
+                    const dy = singularities[i].y - singularities[j].y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    
+                    // Thicker lines when spinning fast
+                    const combinedSpin = Math.abs(singularities[i].currentSpin) + Math.abs(singularities[j].currentSpin);
+                    
+                    if (dist < 400 + (combinedSpin * 1000)) {
+                        ctx.moveTo(singularities[i].x, singularities[i].y);
+                        ctx.lineTo(singularities[j].x, singularities[j].y);
+                    }
+                }
+            }
+            ctx.stroke();
+        }
+
+        function animate() {
+            drawSubtractedChaos();
+            singularities.forEach(s => {
+                s.update();
+                s.draw(ctx);
+            });
+            requestAnimationFrame(animate);
+        }
+
+        // --- Interaction Logic ---
+        function applyForce(clientX, clientY) {
+            singularities.forEach(s => {
+                const dx = s.x - clientX;
+                const dy = s.y - clientY;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist < 200) { // Large interaction radius for toddlers
+                    // Massive spin multiplier based on proximity
+                    const force = (200 - dist) / 200;
+                    s.currentSpin += (Math.random() > 0.5 ? 0.3 : -0.3) * force;
+                    // Push away slightly
+                    s.vx += (dx / dist) * force * 2;
+                    s.vy += (dy / dist) * force * 2;
+                }
+            });
+        }
+
+        window.addEventListener('touchstart', (e) => {
+            for (let i = 0; i < e.touches.length; i++) {
+                applyForce(e.touches[i].clientX, e.touches[i].clientY);
+            }
+        }, {passive: false});
+        
+        window.addEventListener('touchmove', (e) => {
+            e.preventDefault(); 
+            for (let i = 0; i < e.touches.length; i++) {
+                applyForce(e.touches[i].clientX, e.touches[i].clientY);
+            }
+        }, {passive: false});
+
+        let isMouseDown = false;
+        window.addEventListener('mousedown', (e) => { isMouseDown = true; applyForce(e.clientX, e.clientY); });
+        window.addEventListener('mouseup', () => { isMouseDown = false; });
+        window.addEventListener('mousemove', (e) => { 
+            if (isMouseDown) applyForce(e.clientX, e.clientY); 
+        });
+
+        animate();
+    </script>
+</body>
+</html>
